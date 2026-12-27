@@ -1,0 +1,16 @@
+# Python environment
+.venv/
+__pycache__/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated datasets and analysis outputs
+output/
+
+# Credentials
+.env
+
+# Operating system files
+.DS_Store
+Thumbs.db
