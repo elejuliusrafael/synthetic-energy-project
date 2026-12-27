@@ -424,25 +424,23 @@ HVAC equipment selection follows `hvac_system_type`: `central_chiller` assigns c
 
 Hourly site weather follows an AR(1) residual process around monthly and hourly country means:
 
-```math
-T_{s,t} = \mu_{s,\text{month}(t),\text{hour}(t)}^{(T)} + \phi_{T}\left( T_{s,t - 1} - \mu_{s,\text{month}(t - 1),\text{hour}(t - 1)}^{(T)} \right) + \varepsilon_{s,t}^{(T)}
-```
+$`\displaystyle T_{s,t} = \mu_{s,\text{month}(t),\text{hour}(t)}^{(T)} + \phi_{T}\left( T_{s,t - 1} - \mu_{s,\text{month}(t - 1),\text{hour}(t - 1)}^{(T)} \right) + \varepsilon_{s,t}^{(T)}`$
 
-```math
-RH_{s,t} = \min\left( \max\left( \mu_{s,\text{month}(t),\text{hour}(t)}^{(RH)} + \phi_{RH}\left( RH_{s,t - 1} - \mu_{s,\text{month}(t - 1),\text{hour}(t - 1)}^{(RH)} \right) + \varepsilon_{s,t}^{(RH)}, 0 \right), 100 \right)
-```
+$`\displaystyle RH_{s,t} = \min\left( \max\left( \mu_{s,\text{month}(t),\text{hour}(t)}^{(RH)} + \phi_{RH}\left( RH_{s,t - 1} - \mu_{s,\text{month}(t - 1),\text{hour}(t - 1)}^{(RH)} \right) + \varepsilon_{s,t}^{(RH)}, 0 \right), 100 \right)`$
 
-```math
-S_{s,t} = \cos\left( \frac{2\pi\left( \text{month}(t) - M_{c(s)}^{\text{wet}} \right)}{12} \right), \qquad CC_{s,t} = \min\left( \max\left( \mathcal{N}\left( 40 + 20S_{s,t}, 15^{2} \right), 0 \right), 100 \right)
-```
+$`\displaystyle S_{s,t} = \cos\left( \frac{2\pi\left( \text{month}(t) - M_{c(s)}^{\text{wet}} \right)}{12} \right)`$
 
-```math
-CSI_{t} = \begin{cases} 900\sin\left( \frac{\pi(\text{hour}(t) - 6)}{12} \right) & \text{if } 6 \le \text{hour}(t) \le 18 \\ 0 & \text{otherwise} \end{cases}, \qquad SI_{s,t} = \begin{cases} \max\left( 0, CSI_{t}\left( 1 - \frac{CC_{s,t}}{100} \right) + \varepsilon_{s,t}^{(SI)} \right) & \text{if } CSI_{t} > 0 \\ 0 & \text{otherwise} \end{cases}
-```
+$`\displaystyle CC_{s,t} = \min\left( \max\left( \mathcal{N}\left( 40 + 20S_{s,t}, 15^{2} \right), 0 \right), 100 \right)`$
 
-```math
-CD_{s,t} = \max\left( T_{s,t} - T_{s}^{\text{base}}, 0 \right), \qquad HE_{s,t} = \max\left( RH_{s,t} - RH_{s}^{\text{base}}, 0 \right), \qquad AT_{s,t} = g_{T}\left( T_{s,t}, RH_{s,t}, WS_{s,t} \right)
-```
+$`\displaystyle CSI_{t} = 900\sin\left( \frac{\pi(\text{hour}(t) - 6)}{12} \right)\ \text{if } 6 \le \text{hour}(t) \le 18,\ \text{otherwise } 0`$
+
+$`\displaystyle SI_{s,t} = \max\left( 0, CSI_{t}\left( 1 - \frac{CC_{s,t}}{100} \right) + \varepsilon_{s,t}^{(SI)} \right)\ \text{if } CSI_{t} \gt 0,\ \text{otherwise } 0`$
+
+$`\displaystyle CD_{s,t} = \max\left( T_{s,t} - T_{s}^{\text{base}}, 0 \right)`$
+
+$`\displaystyle HE_{s,t} = \max\left( RH_{s,t} - RH_{s}^{\text{base}}, 0 \right)`$
+
+$`\displaystyle AT_{s,t} = g_{T}\left( T_{s,t}, RH_{s,t}, WS_{s,t} \right)`$
 
 Wind speed follows $\text{Lognormal}(0.8, 0.5)$ and rain occurs with hourly probability $0.30 + 0.15 S_{s,t}$ (gamma amount $\Gamma(1.5, 1.5)$ when raining).
 
@@ -450,15 +448,13 @@ Wind speed follows $\text{Lognormal}(0.8, 0.5)$ and rain occurs with hourly prob
 
 Occupancy combines planned schedule ratios with remote-work reductions, special events, and binomial realizations:
 
-```math
-AOR_{b,t} = \min\left( 1, \max\left( 0, SOR_{b,t}\left( 1 - RWF_{b,t} \right) + SE_{b,t}^{(\text{boost})} + \epsilon_{b,t}^{\text{occ}} \right) \right)
-```
+$`\displaystyle AOR_{b,t} = \min\left( 1, \max\left( 0, SOR_{b,t}\left( 1 - RWF_{b,t} \right) + SE_{b,t}^{(\text{boost})} + \epsilon_{b,t}^{\text{occ}} \right) \right)`$
 
 where $SE_{b,t}^{(\text{boost})} \sim U[0.05, 0.20]$ when $SE_{b,t} = 1$ and $0$ otherwise. Realized occupant count and ratio are:
 
-```math
-AOC_{b,t} \sim \text{Binomial}\left( C_{b}, AOR_{b,t} \right), \qquad OR_{b,t} = \frac{AOC_{b,t}}{\max(C_b, 1)}
-```
+$`\displaystyle AOC_{b,t} \sim \text{Binomial}\left( C_{b}, AOR_{b,t} \right)`$
+
+$`\displaystyle OR_{b,t} = \frac{AOC_{b,t}}{\max(C_b, 1)}`$
 
 For `school_calendar` buildings, $SOR_{b,t} = 0.80$ during peak hours on school days, $0.02$ during peak hours on non-school days, and $0$ outside peak hours, where a school day is a non-holiday weekday outside the country's explicit `CALENDARS_2023` school-break date ranges.
 
@@ -466,109 +462,91 @@ For `school_calendar` buildings, $SOR_{b,t} = 0.80$ during peak hours on school 
 
 Envelope characteristics map to a bounded shell multiplier at simulation start year $\text{year}_{\text{start}} = 2023$:
 
-```math
-BA_{b} = \min\left( \text{year}_{\text{start}} - YB_{b}, 50 \right)
-```
+$`\displaystyle BA_{b} = \min\left( \text{year}_{\text{start}} - YB_{b}, 50 \right)`$
 
-```math
-BF_{b} = \min\left( \max\left( 1 + d_{1}WWR_{b} + d_{2}INF_{b} + d_{3}REF_{b} + \frac{d_{4}BA_{b}}{50} + d_{5}U_{b}^{(\text{env})}, BF^{\min} \right), BF^{\max} \right)
-```
+$`\displaystyle BF_{b} = \min\left( \max\left( 1 + d_{1}WWR_{b} + d_{2}INF_{b} + d_{3}REF_{b} + \frac{d_{4}BA_{b}}{50} + d_{5}U_{b}^{(\text{env})}, BF^{\min} \right), BF^{\max} \right)`$
 
 #### Equipment health and maintenance
 
 Equipment health initializes at $H_{e,0} = 1.0$, applies any maintenance restorations occurring at or before timestamp $t$, and wears continuously at a daily rate applied hourly:
 
-```math
-EA_{e,t} = \max\left( 0, \text{year}(t) - IY_{e} \right), \qquad \alpha_{e,t} = 1 + 0.015 \times \min(EA_{e,t}, 25)
-```
+$`\displaystyle EA_{e,t} = \max\left( 0, \text{year}(t) - IY_{e} \right)`$
 
-```math
-H_{e,t}^{(\text{post})} = \min\left( \max\left( H_{e,t - 1} + R_{e,t}\left( 1 - H_{e,t - 1} \right), 0 \right), 1 \right)
-```
+$`\displaystyle \alpha_{e,t} = 1 + 0.015 \times \min(EA_{e,t}, 25)`$
 
-```math
-H_{e,t} = \min\left( \max\left( H_{e,t}^{(\text{post})} - \frac{\omega_{\text{day}}}{24} \times \alpha_{e,t} \times \left( 1 + 0.2 U_{e}^{(\text{fault})} \right) + \varepsilon_{e,t}^{(H)}, 0 \right), 1 \right)
-```
+$`\displaystyle H_{e,t}^{(\text{post})} = \min\left( \max\left( H_{e,t - 1} + R_{e,t}\left( 1 - H_{e,t - 1} \right), 0 \right), 1 \right)`$
+
+$`\displaystyle H_{e,t} = \min\left( \max\left( H_{e,t}^{(\text{post})} - \frac{\omega_{\text{day}}}{24} \times \alpha_{e,t} \times \left( 1 + 0.2 U_{e}^{(\text{fault})} \right) + \varepsilon_{e,t}^{(H)}, 0 \right), 1 \right)`$
 
 where $\omega_{\text{day}} = 0.002$ and $\varepsilon_{e,t}^{(H)} \sim \mathcal{N}(0, 0.002^{2})$. Maintenance events are generated before hourly health simulation using interval-driven preventive schedules (scaled by `0.70` past 70% expected life) and Poisson unscheduled events split into corrective or emergency via:
 
-```math
-H_{e,0}^{(\text{init})} = \text{clamp}\left( 1 - \min\left( \frac{EA_{e,0}}{L_e}, 1 \right) - \frac{\max(U_e^{(\text{fault})}, 0)}{g_1}, 0, 1 \right), \qquad P_{e,t}^{(\text{emergency})} = \text{sigmoid}\left( g_{0} + g_{1}\left( 1 - H_{e,0}^{(\text{init})} \right) + \frac{g_{2}EA_{e,t}}{L_{e}} \right)
-```
+$`\displaystyle H_{e,0}^{(\text{init})} = \text{clamp}\left( 1 - \min\left( \frac{EA_{e,0}}{L_e}, 1 \right) - \frac{\max(U_e^{(\text{fault})}, 0)}{g_1}, 0, 1 \right)`$
+
+$`\displaystyle P_{e,t}^{(\text{emergency})} = \text{sigmoid}\left( g_{0} + g_{1}\left( 1 - H_{e,0}^{(\text{init})} \right) + \frac{g_{2}EA_{e,t}}{L_{e}} \right)`$
 
 Building HVAC health aggregates rated-power weights across the building's HVAC assets (`1.0` when a building has none):
 
-```math
-HH_{b,t} = \frac{\sum_{e \in E_{b}^{(\text{hvac})}} RP_{e}H_{e,t}}{\sum_{e \in E_{b}^{(\text{hvac})}} RP_{e}}
-```
+$`\displaystyle HH_{b,t} = \frac{\sum_{e \in E_{b}^{(\text{hvac})}} RP_{e}H_{e,t}}{\sum_{e \in E_{b}^{(\text{hvac})}} RP_{e}}`$
 
 #### HVAC, lighting, plug/process, and total load
 
 Baseline end-use loads depend on weather, occupancy, envelope, health, latent multipliers, and archetype calibration scales:
 
-```math
-HF_{b,t} = \min\left( \max\left( 1 + 0.12(1 - HH_{b,t}), 1.0 \right), 1.15 \right)
-```
+$`\displaystyle HF_{b,t} = \min\left( \max\left( 1 + 0.12(1 - HH_{b,t}), 1.0 \right), 1.15 \right)`$
 
 Because $HH_{b,t} \in [0, 1]$, the upper clamp `1.15` is unreachable; the realized maximum is `1 + 0.12 = 1.12`.
 
-```math
-CF_{b,t} = \min\left( \max\left( 1 + 0.05\left( 1 - U_{b}^{(\text{ctrl})} \right), 0.94 \right), 1.10 \right), \qquad COMF_{b} = \min\left( \max\left( 1 + 0.07 U_{b}^{(\text{comfort})}, 0.92 \right), 1.10 \right)
-```
+$`\displaystyle CF_{b,t} = \min\left( \max\left( 1 + 0.05\left( 1 - U_{b}^{(\text{ctrl})} \right), 0.94 \right), 1.10 \right)`$
 
-```math
-I_{b,t}^{\text{HVAC}} = \Phi_{b}^{\text{base}} + \Phi_{b}^{CD} CD_{s,t} + \Phi_{b}^{HE} HE_{s,t} + \Phi_{b}^{SI} \frac{SI_{s,t}}{1000} WWR_{b} + \Phi_{b}^{OR} OR_{b,t}
-```
+$`\displaystyle COMF_{b} = \min\left( \max\left( 1 + 0.07 U_{b}^{(\text{comfort})}, 0.92 \right), 1.10 \right)`$
 
-```math
-HVAC_{b,t}^{\text{raw}} = GFA_{b} \frac{I_{b,t}^{\text{HVAC}}}{1000} BF_{b} \cdot CF_{b,t} \cdot COMF_{b} \cdot HF_{b,t} \cdot \lambda_{b}^{(\text{scale})} \cdot \lambda_{b}^{(\text{hvac type})}
-```
+$`\displaystyle I_{b,t}^{\text{HVAC}} = \Phi_{b}^{\text{base}} + \Phi_{b}^{CD} CD_{s,t} + \Phi_{b}^{HE} HE_{s,t} + \Phi_{b}^{SI} \frac{SI_{s,t}}{1000} WWR_{b} + \Phi_{b}^{OR} OR_{b,t}`$
 
-```math
-HVAC_{b,t}^{\text{base}} = \max\left( 0, w_b HVAC_{b,t - 1}^{\text{raw}} + (1 - w_b) HVAC_{b,t}^{\text{raw}} \right)
-```
+$`\displaystyle HVAC_{b,t}^{\text{raw}} = GFA_{b} \frac{I_{b,t}^{\text{HVAC}}}{1000} BF_{b} \cdot CF_{b,t} \cdot COMF_{b} \cdot HF_{b,t} \cdot \lambda_{b}^{(\text{scale})} \cdot \lambda_{b}^{(\text{hvac type})}`$
+
+$`\displaystyle HVAC_{b,t}^{\text{base}} = \max\left( 0, w_b HVAC_{b,t - 1}^{\text{raw}} + (1 - w_b) HVAC_{b,t}^{\text{raw}} \right)`$
 
 where $w_b = 0.50$ for `hospital` and $0.30$ otherwise, $\lambda_b^{(\text{scale})} = \text{building scale}_b \times \text{archetype scale}_b$ (`1.11` office, `0.60` retail, `0.72` hotel, `0.50` hospital, `0.99` education; mixed-use blends its two component scales by weight), and $\lambda_b^{(\text{hvac type})}$ is `0.70` for `none` and `1.00` otherwise. Cooling-degree intensity $\Phi_b^{CD}$ is an author calibration, set to `4.2` (office), `5.8` (retail), `5.5` (hotel), `8.2` (hospital), and `3.4` (education) $\text{W/(m}^2\cdot\text{°C)}$. Education sets `LPD` in `[6.0, 11.0]` and `PPD` in `[7.0, 16.0]` $\text{W/m}^2$. Lighting and plug/process baselines are:
 
-```math
-DF_{s,t} = \min\left( \max\left( \frac{SI_{s,t}}{SI^{\text{ref}}}, 0 \right), 1 \right), \qquad SI^{\text{ref}} = 600
-```
+$`\displaystyle DF_{s,t} = \min\left( \max\left( \frac{SI_{s,t}}{SI^{\text{ref}}}, 0 \right), 1 \right)`$
 
-```math
-LIGHT_{b,t}^{\text{base}} = \max\left( 0, GFA_{b}\frac{LPD_{b}}{1000}\left( l_{0} + l_{1}OR_{b,t} + l_{2}\left( 1 - DF_{s(b),t} \right) \right)\lambda_{b}^{(\text{light})}\lambda_{b}^{(\text{scale})} + \varepsilon_{b,t}^{(\text{light})} \right)
-```
+$`\displaystyle SI^{\text{ref}} = 600`$
 
-```math
-PP_{b,t}^{\text{base}} = \max\left( 0, GFA_{b} \frac{PPD_{b}}{1000}\left( p_{0} + p_{1}OR_{b,t} + p_{2}AHF_{b,t} + p_{3}U_{b}^{(\text{beh})} + p_{4}\epsilon_{b,t}^{(\text{plug})} \right) \lambda_{b}^{(\text{plug})} \lambda_{b}^{(\text{scale})} \right)
-```
+$`\displaystyle LIGHT_{b,t}^{\text{base}} = \max\left( 0, GFA_{b}\frac{LPD_{b}}{1000}\left( l_{0} + l_{1}OR_{b,t} + l_{2}\left( 1 - DF_{s(b),t} \right) \right)\lambda_{b}^{(\text{light})}\lambda_{b}^{(\text{scale})} + \varepsilon_{b,t}^{(\text{light})} \right)`$
+
+$`\displaystyle PP_{b,t}^{\text{base}} = \max\left( 0, GFA_{b} \frac{PPD_{b}}{1000}\left( p_{0} + p_{1}OR_{b,t} + p_{2}AHF_{b,t} + p_{3}U_{b}^{(\text{beh})} + p_{4}\epsilon_{b,t}^{(\text{plug})} \right) \lambda_{b}^{(\text{plug})} \lambda_{b}^{(\text{scale})} \right)`$
 
 Each active control event reduces its target end uses by `control_magnitude` multiplied by the control-type weight and the fraction of the hour covered. Dynamic pricing hours (`dyn_price_flag = 1`) add response $DR_{b,t} = \text{clamp}(0.03 + 0.04(1 - U_b^{(\text{ctrl})}), 0, 0.10)$, weighted `0.70`, `0.25`, and `0.25` across HVAC, lighting, and plug/process with total reduction caps of `0.75`, `0.75`, and `0.50`. Adding critical baseload $CL_{b,t} = \lambda_b^{(\text{crit})} CB_b$ where $CB_b = GFA_b (PPD_b / 1000) \lambda_b^{(\text{scale})}$ yields total building load:
 
-```math
-TL_{b,t} = HVAC_{b,t} + LIGHT_{b,t} + PP_{b,t} + CL_{b,t}
-```
+$`\displaystyle TL_{b,t} = HVAC_{b,t} + LIGHT_{b,t} + PP_{b,t} + CL_{b,t}`$
 
 #### Solar generation, grid flows, and outages
 
 Solar PV capacity is sized from roof footprint and generates power with performance ratio $\pi_b$ and availability $AV_{b,t}$:
 
-```math
-PV_{b} = \frac{GFA_{b}}{NF_{b}} \times 0.5 \times 0.18 \times \rho_{b}, \qquad \rho_{b} \sim U[\rho^{\min}_{a(b)}, \rho^{\max}_{a(b)}] \text{ if PV installed, else } 0
-```
+$`\displaystyle PV_{b} = \frac{GFA_{b}}{NF_{b}} \times 0.5 \times 0.18 \times \rho_{b}`$
 
-```math
-SG_{b,t} = \max\left( 0, \frac{PV_{b}SI_{s(b),t}\pi_{b}AV_{b,t}}{\kappa^{(\text{solar})}} \right), \qquad \pi_{b} = 0.80 \times U[0.90, 1.05], \qquad \kappa^{(\text{solar})} = 1000
-```
+$`\displaystyle \rho_{b} \sim U[\rho^{\min}_{a(b)}, \rho^{\max}_{a(b)}] \text{ if PV installed, else } 0`$
 
-```math
-SU_{b,t} = \min(TL_{b,t}, SG_{b,t}), \qquad GI_{b,t}^{\text{pre}} = \max(TL_{b,t} - SG_{b,t}, 0), \qquad GE_{b,t} = \max(SG_{b,t} - TL_{b,t}, 0)
-```
+$`\displaystyle SG_{b,t} = \max\left( 0, \frac{PV_{b}SI_{s(b),t}\pi_{b}AV_{b,t}}{\kappa^{(\text{solar})}} \right)`$
+
+$`\displaystyle \pi_{b} = 0.80 \times U[0.90, 1.05]`$
+
+$`\displaystyle \kappa^{(\text{solar})} = 1000`$
+
+$`\displaystyle SU_{b,t} = \min(TL_{b,t}, SG_{b,t})`$
+
+$`\displaystyle GI_{b,t}^{\text{pre}} = \max(TL_{b,t} - SG_{b,t}, 0)`$
+
+$`\displaystyle GE_{b,t} = \max(SG_{b,t} - TL_{b,t}, 0)`$
 
 During fractional-hour grid outages ($OF_{s,t} \in [0, 1]$, generated from Poisson(`SAIFI * risk`) events with Exponential(`SAIDI / SAIFI`) durations capped at 24 h), backup power $BP_{b,t} = U_b^{(\text{res})} CB_b \Delta t$ supplements critical load and onsite solar:
 
-```math
-SL_{b,t} = (1 - OF_{s,t}) TL_{b,t} + OF_{s,t} \min(TL_{b,t}, CL_{b,t} + SU_{b,t} + BP_{b,t}), \qquad GI_{b,t} = (1 - OF_{s,t}) GI_{b,t}^{\text{pre}}, \qquad CURT_{b,t} = TL_{b,t} - SL_{b,t}
-```
+$`\displaystyle SL_{b,t} = (1 - OF_{s,t}) TL_{b,t} + OF_{s,t} \min(TL_{b,t}, CL_{b,t} + SU_{b,t} + BP_{b,t})`$
+
+$`\displaystyle GI_{b,t} = (1 - OF_{s,t}) GI_{b,t}^{\text{pre}}`$
+
+$`\displaystyle CURT_{b,t} = TL_{b,t} - SL_{b,t}`$
 
 Non-critical served loads scale by $r_{b,t}^{(\text{served})} = \min\left(1, \frac{\max(SL_{b,t} - CL_{b,t}, 0)}{\max(HVAC_{b,t} + LIGHT_{b,t} + PP_{b,t}, 10^{-9})}\right)$ so that $HVAC_{b,t}^{(\text{served})} + LIGHT_{b,t}^{(\text{served})} + \left(PP_{b,t}^{(\text{served})} + CL_{b,t}\right) = SL_{b,t}$.
 
@@ -576,19 +554,19 @@ Non-critical served loads scale by $r_{b,t}^{(\text{served})} = \min\left(1, \fr
 
 Costs and emissions derive from final grid import before meter noise:
 
-```math
-COST_{b,t} = GI_{b,t} P_{s(b),t}, \qquad EMI_{b,t} = GI_{b,t} CI_{s(b),t}
-```
+$`\displaystyle COST_{b,t} = GI_{b,t} P_{s(b),t}`$
+
+$`\displaystyle EMI_{b,t} = GI_{b,t} CI_{s(b),t}`$
 
 True channel energy $TU_{b,t,m}$ maps directly to $SL_{b,t}$ (`electricity_total`), $HVAC_{b,t}^{(\text{served})}$ (`hvac`), $LIGHT_{b,t}^{(\text{served})}$ (`lighting`), $PP_{b,t}^{(\text{served})} + CL_{b,t}$ (`plug_process`), $SG_{b,t}$ (`solar_generation`), $GI_{b,t}$ (`grid_import`), and $GE_{b,t}$ (`grid_export`). Baseline noisy readings apply multiplicative noise, additive noise scaled by $\max(TU_{b,t,m}, 0.25)$, and optional linear sensor drift $\delta_{b,t,m}^{(\text{drift})}$ on flowing hours only:
 
-```math
-ME_{b,t,m}^{\text{noisy}} = \begin{cases} \max\left( 0, \max\left( 0, TU_{b,t,m}\left( 1 + MB_{b,m} + NM_{b,t,m} \right) + NA_{b,t,m} \right) + \delta_{b,t,m}^{(\text{drift})} \right) & \text{if } TU_{b,t,m} > 0 \\ 0 & \text{otherwise} \end{cases}
-```
+$`\displaystyle ME_{b,t,m}^{\text{noisy}} = \max\left( 0, \max\left( 0, TU_{b,t,m}\left( 1 + MB_{b,m} + NM_{b,t,m} \right) + NA_{b,t,m} \right) + \delta_{b,t,m}^{(\text{drift})} \right)`$
 
-```math
-DEM_{b,t,m} = \frac{ME_{b,t,m}}{\Delta t}, \qquad QF_{b,t,m} = \begin{cases} \text{estimated} & \text{if } EF_{b,t,m} = 1 \\ \text{suspect} & \text{if } EF_{b,t,m} = 0 \text{ and } AF_{b,t,m} = 1 \\ \text{valid} & \text{otherwise} \end{cases}
-```
+when $TU_{b,t,m}$ is positive, and $0$ otherwise. Demand and the quality flag are:
+
+$`\displaystyle DEM_{b,t,m} = \frac{ME_{b,t,m}}{\Delta t}`$
+
+$`\displaystyle QF_{b,t,m} = \text{estimated}\ \text{if } EF_{b,t,m} = 1,\ \text{suspect}\ \text{if } EF_{b,t,m} = 0 \text{ and } AF_{b,t,m} = 1,\ \text{otherwise } \text{valid}`$
 
 Four anomaly types are injected after baseline noise, on channels with nonzero annual flow.
 
